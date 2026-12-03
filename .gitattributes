@@ -1,0 +1,3 @@
+# Keep LF in the repository so Linux builds (Render, CI) get exactly what was tested.
+* text=auto eol=lf
+*.png binary

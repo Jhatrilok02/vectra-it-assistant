@@ -1,0 +1,27 @@
+# Render Blueprint: the backend API for the hosted demo (free plan, Singapore region).
+# Render -> New -> Blueprint -> pick this repository. You'll be asked for the three
+# values marked sync: false. Database: a free Neon Postgres (pgvector is built in).
+services:
+  - type: web
+    name: vectra-it-assistant
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: OPENAI_API_KEY
+        sync: false          # your OpenAI key (stays in Render, never in git)
+      - key: DATABASE_URL
+        sync: false          # Neon connection string, e.g. postgresql://...neon.tech/neondb?sslmode=require
+      - key: ALLOWED_ORIGINS
+        sync: false          # JSON list with your Vercel URL, e.g. ["https://vectra-it-assistant.vercel.app"]
+      - key: ENVIRONMENT
+        value: demo
+      - key: AUTO_INGEST     # creates the schema and loads the KB on start (idempotent)
+        value: "true"
+      - key: RATE_LIMIT_PER_MINUTE
+        value: "30"          # behind Render's proxy all visitors share this budget: a global cap on OpenAI spend
+      - key: LOG_LEVEL
+        value: INFO
